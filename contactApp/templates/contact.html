@@ -1,0 +1,102 @@
+{% extends "base.html" %} {% load static %} {% block title %}欢迎咨询{% endblock%} {% block content %}
+<link href="{% static 'css/contact.css' %}" rel="stylesheet" />
+<div class="container-fluid">
+  <div class="row">
+    <img
+      class="img-responsive model-img"
+      src="{% static 'img/contact.png' %}"
+    />
+  </div>
+</div>
+
+<div class="container">
+  <div class="row row-3">
+    <div class="col-md-3">...</div>
+
+    <div class="col-md-9">
+      <div class="model-details-title">欢迎咨询</div>
+
+      <div class="col-md-5">
+        <div class="contact-left">
+          <h1><strong>恒达科技有限公司</strong></h1>
+          <ul>
+            <li><span>咨询电话：</span>0111-1111111</li>
+            <li><span>地址：</span>某某路某某大道某某号</li>
+            <li>
+              <span>网址：</span
+              ><a href="http://python3web.com">http://python3web.com</a>
+            </li>
+          </ul>
+          <img
+            class="img-responsive"
+            src="{% static 'img/acm.jpg' %}"
+            style="margin-top: 20px"
+          />
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <div class="panel panel-default">
+          <div class="panel-heading">在线留言</div>
+          <div class="panel-body">
+            <form
+              action="{% url 'contactApp:contact' %}"
+              method="post"
+              role="form"
+            >
+              {% csrf_token %}
+              <div class="form-group">
+                <label>{{ form.name.label }}</label>
+                {{ form.name }}
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>{{ form.phone.label }}</label>
+                    {{ form.phone }}
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>{{ form.email.label }}</label>
+                    {{ form.email }}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>{{ form.content.label }}</label>
+                {{ form.content }}
+              </div>
+              <div class="form-group">
+                <label>验证码</label>
+                {{ form.captcha }} {% if form.captcha.errors %}
+                <div
+                  class="alert alert-danger"
+                  style="margin-top: 10px; padding: 5px"
+                >
+                  <small>{{ form.captcha.errors.0 }}</small>
+                </div>
+                {% endif %}
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                提交咨询
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/jquery.min.js' %}"></script>
+<script>
+  $(".js-captcha-refresh").click(function () {
+    $.getJSON("/captcha/refresh/", function (result) {
+      $(".captcha").attr("src", result.image_url);
+      $("#id_captcha_0").val(result.key);
+    });
+  });
+</script>
+{% endblock %}

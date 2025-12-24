@@ -1,0 +1,273 @@
+{% extends "base.html" %} {% load static %} {% block title %}首页{% endblock %}
+{% block content %}
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+/>
+<link href="{% static 'css/home.css' %}" rel="stylesheet" />
+<script src="{% static 'js/jqthumb.min.js' %}"></script>
+
+<div id="ad" class="carousel slide" data-ride="carousel" data-interval="5000">
+  <ol class="carousel-indicators">
+    <li data-target="#ad" data-slide-to="0" class="active"></li>
+    <li data-target="#ad" data-slide-to="1"></li>
+    <li data-target="#ad" data-slide-to="2"></li>
+  </ol>
+  <div class="carousel-inner">
+    {% for i in "123" %}
+    <div class="item {% if forloop.first %}active{% endif %}">
+      <div class="banner-overlay"></div>
+      <img
+        src="{% static 'img/banner'|add:i|add:'.jpg' %}"
+        alt="广告横幅{{i}}"
+        class="img-responsive"
+      />
+    </div>
+    {% endfor %}
+  </div>
+  <a class="left carousel-control" href="#ad" data-slide="prev"
+    ><span class="glyphicon glyphicon-chevron-left"></span
+  ></a>
+  <a class="right carousel-control" href="#ad" data-slide="next"
+    ><span class="glyphicon glyphicon-chevron-right"></span
+  ></a>
+</div>
+
+<div class="container">
+  <div class="row row-3">
+    <div class="col-md-4 home-card">
+      <div class="section-header">
+        <span class="part1"
+          ><i class="fa fa-university theme-color"></i>
+          <a href="{% url 'aboutApp:survey' %}">企业概况</a></span
+        >
+        <span class="part1 en">/ About Us</span>
+      </div>
+      <div class="line1"><div class="line2 theme"></div></div>
+      <div class="card-body">
+        <div class="img-container">
+          <img
+            class="img-responsive hover-zoom"
+            src="{% static 'img/aboutCompany.jpg' %}"
+          />
+        </div>
+        <p class="text1">
+          <strong>恒达科技</strong
+          >位于高新技术产业开发区，致力于公共安全领域，提供极速、准确的人脸识别尖端产品。
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-8 home-card">
+      <div class="section-header">
+        <span class="part1"
+          ><i class="fa fa-newspaper-o theme-color"></i> 新闻动态</span
+        >
+        <span class="part1 en">/ News</span>
+        <a class="more-btn-alt" href="{% url 'newsApp:news' 'company' %}"
+          >更多 <i class="fa fa-angle-double-right"></i
+        ></a>
+      </div>
+      <div class="line1"><div class="line2 theme"></div></div>
+
+      <div class="row">
+        <div class="col-md-5">
+          <div
+            id="myCarousel"
+            class="carousel slide news-slider"
+            data-ride="carousel"
+          >
+            <div class="carousel-inner">
+              {% for post in postList %}
+              <div class="item {% if forloop.first %}active{% endif %}">
+                <a href="{% url 'newsApp:newDetail' post.id %}">
+                  <img
+                    src="{{post.photo.url}}"
+                    class="img-responsive"
+                    onload="DrawImage(this, 200)"
+                  />
+                  <div class="carousel-caption nav-title">{{post.title}}</div>
+                </a>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6" style="padding-left: 5px">
+          <ul
+            class="list-unstyled list-new"
+            style="margin: 0 !important; padding: 0 !important"
+          >
+            {% for mynew in newList %}
+            <li
+              style="
+                border-bottom: 1px dashed #eee;
+                padding: 10px 0;
+                overflow: hidden;
+              "
+            >
+              <i
+                class="fa fa-caret-right theme-color"
+                style="margin-right: 5px"
+              ></i>
+              <a
+                href="{% url 'newsApp:newDetail' mynew.id %}"
+                style="color: #333; text-decoration: none"
+                >{{mynew.title|truncatechars:"22"}}</a
+              >
+              <span
+                class="pull-right date-label"
+                style="color: #999; font-size: 12px"
+                >{{mynew.publishDate|date:"m-d"}}</span
+              >
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-3" style="margin-top: 30px">
+    <div class="col-md-4 home-card">
+      <div class="section-header">
+        <span class="part1"
+          ><i class="fa fa-bullhorn theme-color"></i> 通知公告</span
+        >
+        <a class="more-btn-alt" href="{% url 'newsApp:news' 'notice' %}"
+          >更多</a
+        >
+      </div>
+      <div class="line1"><div class="line2 theme"></div></div>
+      <ul class="list-unstyled list-new" style="padding: 0; margin: 0">
+        {% for note in noteList %}
+        <li style="padding: 8px 0; border-bottom: 1px dashed #f0f0f0">
+          <a
+            href="{% url 'newsApp:newDetail' note.id %}"
+            style="text-decoration: none; color: #333"
+            >{{note.title|truncatechars:"20"}}</a
+          >
+          <a
+            href="{% url 'newsApp:newDetail' note.id %}"
+            class="pull-right"
+            style="font-size: 12px; color: #d30a1c"
+            >详情</a
+          >
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="col-md-4 home-card">
+      <div class="section-header">
+        <span class="part1"
+          ><i class="fa fa-flask theme-color"></i> 科研基地</span
+        >
+      </div>
+      <div class="line1"><div class="line2 theme"></div></div>
+      <div class="img-container">
+        <a href="{% url 'scienceApp:science' %}"
+          ><img
+            class="img-responsive hover-zoom"
+            src="{% static 'img/ky.jpg' %}"
+            onload="DrawImage(this, 150)"
+        /></a>
+      </div>
+      <p class="text1" style="margin-top: 10px">
+        涵盖计算机视觉、机器人和视觉深度学习三个事业部，拥有领先的技术储备。
+      </p>
+    </div>
+    <div class="col-md-4 home-card">
+      <div class="section-header">
+        <span class="part1"
+          ><i class="fa fa-phone theme-color"></i> 联系我们</span
+        >
+      </div>
+      <div class="line1"><div class="line2 theme"></div></div>
+      <ul class="list-unstyled contact-list">
+        <li style="margin-bottom: 8px">
+          <i class="fa fa-phone-square theme-color"></i> 咨询：0111-XXXXXX
+        </li>
+        <li style="margin-bottom: 8px">
+          <i class="fa fa-map-marker theme-color"></i> 地址：某某某大道1号
+        </li>
+        <li style="margin-bottom: 8px">
+          <i class="fa fa-globe theme-color"></i>
+          <a href="http://python3web.com" target="_blank">python3web.com</a>
+        </li>
+      </ul>
+      <a
+        href="{% url 'contactApp:contact' %}"
+        class="btn btn-primary btn-block"
+        style="
+          background-color: #d30a1c;
+          border: none;
+          margin-top: 10px;
+          font-weight: bold;
+        "
+        >在线咨询</a
+      >
+    </div>
+  </div>
+
+  <div class="row row-3" style="margin-top: 40px; margin-bottom: 50px">
+    <div class="col-md-12 home-card">
+      <div class="section-header">
+        <span class="part1"
+          ><i class="fa fa-th-large theme-color"></i> 产品中心</span
+        >
+        <a class="more-btn-alt" href="{% url 'productsApp:products' 'robot' %}"
+          >浏览全部产品</a
+        >
+      </div>
+      <div class="line1"><div class="line2 theme"></div></div>
+      <div class="row product-grid">
+        {% for product in productList %}
+        <div class="col-md-3">
+          <div
+            class="product-item"
+            style="
+              border: 1px solid #eee;
+              padding: 10px;
+              border-radius: 8px;
+              margin-top: 15px;
+              transition: box-shadow 0.3s;
+            "
+          >
+            <a
+              href="{% url 'productsApp:productDetail' product.id %}"
+              class="thumbnail"
+              style="border: none; margin-bottom: 5px"
+            >
+              {% for img in product.productImgs.all %} {% if forloop.first %}
+              <img
+                src="{{img.photo.url}}"
+                class="img-responsive"
+                onload="DrawImage(this, 200)"
+              />
+              {% endif %} {% endfor %}
+            </a>
+            <div
+              class="product-title text-center"
+              style="font-weight: bold; color: #333; margin-top: 5px"
+            >
+              {{product.title}}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function DrawImage(hotimg, h) {
+    $(hotimg).jqthumb({
+      width: "100%",
+      height: h + "px",
+      zoom: "1",
+      method: "auto",
+    });
+  }
+</script>
+{% endblock %}

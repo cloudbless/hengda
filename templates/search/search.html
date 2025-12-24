@@ -1,0 +1,74 @@
+{% extends "base.html" %} 
+{% load static %} 
+{% load highlight %}
+
+{% block title %}全站搜索结果{% endblock %} 
+
+{% block content %}
+<link href="{% static 'css/news.css' %}" rel="stylesheet" />
+<style>
+    /* 搜索关键词高亮样式 */
+    span.highlighted {
+        color: #d9534f;
+        font-weight: bold;
+        background-color: #fff1f0;
+        padding: 0 2px;
+    }
+    .result-tag { margin-right: 10px; }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <img class="img-responsive model-img" src="{% static 'img/new.jpg' %}" />
+    </div>
+</div>
+
+<div class="container">
+    <div class="row row-3">
+        <div class="model-details-title">
+            关于"{{ query }}"的搜索结果
+            ...
+        </div>
+
+        <div class="model-details">
+            {% for result in page.object_list %}
+            <div class="news-model" style="padding: 15px 0; border-bottom: 1px dashed #ccc;">
+                {% if result.model_name == 'mynew' %}
+                    <span class="label label-info result-tag">企业新闻</span>
+                {% elif result.model_name == 'product' %}
+                    <span class="label label-success result-tag">产品项目</span>
+                {% elif result.model_name == 'science' %}
+                    <span class="label label-warning result-tag">科研成果</span>
+                {% endif %}
+
+                <a href="
+                    {% if result.model_name == 'mynew' %}
+                        {% url 'newsApp:newDetail' result.object.id %}
+                    {% elif result.model_name == 'product' %}
+                        {% url 'productsApp:productDetail' result.object.id %}
+                    {% else %}
+                        #
+                    {% endif %}
+                ">
+                    <b>{% highlight result.object.title with query %}</b>
+                </a>
+
+                {% if result.object.publishDate %}
+                    <span>【{{ result.object.publishDate|date:"Y-m-d" }}】</span>
+                {% endif %}
+
+                <p class="news-search-model" style="margin-top:10px; color: #666;">
+                    {% highlight result.object.description with query max_length 150 %}
+                </p>
+            </div>
+            {% empty %}
+            <div class="text-center" style="padding: 50px;">
+                <p>没有找到与 <strong>{{ query }}</strong> 相关的任何内容</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        ...
+    </div>
+</div>
+{% endblock %}

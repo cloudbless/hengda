@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{newName}}
+{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/python/python.min.js"></script>
+
+<style type="text/css">
+    .CodeMirror { border-top: 1px solid black; border-bottom: 1px solid black; }
+    #loading-tip { display: none; color: #337ab7; font-weight: bold; margin-top: 10px; }
+    .result-info { margin-top: 10px; display: none; }
+</style>
+
+<link href="{% static 'css/news.css' %}" rel="stylesheet">
+
+<div class="container-fluid">
+    <div class="row">
+        <img class="img-responsive model-img" src="{% static 'img/service.jpg' %}">
+    </div>
+</div>
+
+<div class="container">
+    <div class="row row-3">
+        <div class="col-md-3">
+            <div class="model-title">服务支持</div>
+            <div class="model-list">
+                <ul class="list-group">
+                    <li class="list-group-item" id='download'><a href="{% url 'serviceApp:download' %}">资料下载</a></li>
+                    <li class="list-group-item active" id='platform'><a href="{% url 'serviceApp:platform' %}">人工智能开放平台</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="model-details-title">{{newName}}</div>
+            <div class="model-details">
+                <h3>一. 体验产品</h3>
+                <br>
+                <button class="btn btn-primary btn-lg" data-toggle="modal" data-target="#myModal">人脸识别</button>
+
+                <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                                <h4 class="modal-title" id="myModalLabel">在线人脸检测 (异步加速版)</h4>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img id="photoIn" src="{% static 'img/sample.png' %}" class="img-responsive" style="max-width:400px; margin: 0 auto;">
+                                <div id="loading-tip"><i class="fa fa-spinner fa-spin"></i> AI 正在识别中，请稍候...</div>
+                                <div class="result-info alert alert-success" id="resText"></div>
+                                <br>
+                                <input type="file" id="photo" name="photo" class="form-control" />
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">关闭</button>
+                                <button type="button" id="compute" class="btn btn-primary">开始检测</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 图片本地预览逻辑
+    $(function () {
+        $('#photo').on('change', function () {
+            var r = new FileReader();
+            var f = document.getElementById('photo').files[0];
+            if(f){
+                r.readAsDataURL(f);
+                r.onload = function (e) {
+                    document.getElementById('photoIn').src = this.result;
+                    $('.result-info').hide(); // 切换图片时隐藏上次的结果
+                };
+            }
+        });
+    });
+
+    // 提交检测逻辑
+    $('#compute').click(function () {
+        var file = $("#photo")[0].files[0];
+        if (!file) { alert("请先选择一张图片"); return; }
+
+        var formdata = new FormData();
+        formdata.append("image", file);
+
+        // UI 状态切换
+        $('#compute').prop('disabled', true);
+        $('#loading-tip').show();
+        $('.result-info').hide();
+
+        $.ajax({
+            url: '/serviceApp/facedetectDemo/', 
+            type: 'POST',
+            data: formdata,
+            dataType: 'json',
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                if (data.status === "processing") {
+                    // 拿到记录 ID，开始轮询
+                    startPolling(data.record_id);
+                } else {
+                    alert("上传失败：" + data.msg);
+                    resetUI();
+                }
+            },
+            error: function() {
+                alert("服务器连接失败");
+                resetUI();
+            }
+        });
+    });
+
+    // 轮询函数：每隔1秒询问后端是否处理完成
+    function startPolling(record_id) {
+        var pollTimer = setInterval(function () {
+            $.getJSON('/serviceApp/get_detect_result/' + record_id + '/', function (res) {
+                if (res.status === "done") {
+                    clearInterval(pollTimer); // 停止轮询
+                    
+                    // 1. 更新图片为处理后的图（从持久化目录读取）
+                    document.getElementById('photoIn').src = res.processed_url;
+                    
+                    // 2. 显示识别信息
+                    $('#resText').html("检测完成！检测时间：" + res.created_time).show();
+                    
+                    resetUI();
+                }
+            });
+        }, 1000);
+    }
+
+    function resetUI() {
+        $('#compute').prop('disabled', false);
+        $('#loading-tip').hide();
+    }
+</script>
+{% endblock %}
